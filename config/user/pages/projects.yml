@@ -44,10 +44,6 @@ categories:
         icon: fab fa-github
         description: 'Universal notification plugin for DeepSeek Harness: in-app toasts, native Windows toasts, one-click approval from the action center'
         url: 'https://github.com/having5548/dsh-notify'
-      - name: zcode-plugins
-        icon: fab fa-github
-        description: 'ZCode plugin marketplace — clash-downloader: smart downloader that auto-routes downloads via local Clash (FlClash) when the target server is abroad'
-        url: 'https://github.com/having5548/zcode-plugins'
       - name: TravelerNote
         icon: fab fa-github
         description: 'miyoushe login + Genshin daily check-in (game auto / forum manual) + realtime notes, Android'
