@@ -24,3 +24,31 @@ categories:
         icon: fab fa-github
         description: 个人博客
         url: 'https://github.com/having5548/fuwari'
+      - name: microsoft-rewards-docker
+        icon: fab fa-github
+        description: 'Microsoft Rewards 微软积分自动化（二改版 v1.9.0）：已移除 Epic，新增 QQ 机器人推送与容器内登录窗口抓 Cookie'
+        url: 'https://github.com/having5548/microsoft-rewards-docker'
+      - name: deepseek-harness-desktop
+        icon: fab fa-github
+        description: 'DeepSeek Harness 桌面客户端（Rust + Tauri 2，跨 Windows / macOS / Linux）：dsh 自动安装升级、插件市场、崩溃自愈'
+        url: 'https://github.com/having5548/deepseek-harness-desktop'
+      - name: dsh-downloader
+        icon: fab fa-github
+        description: 'DeepSeek Harness 下载代理插件：模型下载境外文件时自动走插件自带的代理内核，境内直连，带 sha256 / 大小上限 / 停滞检测与「设置 -> 下载代理」管理面板'
+        url: 'https://github.com/having5548/dsh-downloader'
+      - name: dsh-backup
+        icon: fab fa-github
+        description: 'Backup & restore plugin for DeepSeek Harness: workspace, full conversations (byte-exact), attachments, settings and dsh-mnemon memory data in one zip'
+        url: 'https://github.com/having5548/dsh-backup'
+      - name: dsh-notify
+        icon: fab fa-github
+        description: 'Universal notification plugin for DeepSeek Harness: in-app toasts, native Windows toasts, one-click approval from the action center'
+        url: 'https://github.com/having5548/dsh-notify'
+      - name: zcode-plugins
+        icon: fab fa-github
+        description: 'ZCode plugin marketplace — clash-downloader: smart downloader that auto-routes downloads via local Clash (FlClash) when the target server is abroad'
+        url: 'https://github.com/having5548/zcode-plugins'
+      - name: TravelerNote
+        icon: fab fa-github
+        description: 'miyoushe login + Genshin daily check-in (game auto / forum manual) + realtime notes, Android'
+        url: 'https://github.com/having5548/TravelerNote'
