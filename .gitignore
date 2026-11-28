@@ -14,6 +14,14 @@ public/menav-config.json
 public/search-index.json
 public/menav.svg
 public/favicon.ico
+# 构建时从 site.favicon 复制来的站点图标（名字随配置变化）
+public/*.svg
+public/*.png
+public/*.jpg
+public/*.jpeg
+public/*.ico
+public/*.webp
+public/*.gif
 
 # IDE/编辑器配置
 .vscode/
