@@ -38,12 +38,15 @@ test('Phase 12：业务代码不应再引用旧 generator、helpers 或 lib 兼�
       .readdirSync(path.join(repoRoot, 'test'), { recursive: true })
       .filter((file) => typeof file === 'string')
       .map((file) => path.join('test', file)),
-  ].filter(
-    (file) =>
-      file !== 'test/modernization-phase12.node-test.ts' &&
-      file !== 'scripts/audit-final.ts' &&
-      fs.statSync(path.join(repoRoot, file)).isFile()
-  );
+  ]
+    // 统一成正斜杠：Windows 下 path.join 产出反斜杠，会让下面的排除项与禁止路径全部失配
+    .map((file) => file.replace(/\\/g, '/'))
+    .filter(
+      (file) =>
+        file !== 'test/modernization-phase12.node-test.ts' &&
+        file !== 'scripts/audit-final.ts' &&
+        fs.statSync(path.join(repoRoot, file.replace(/\//g, path.sep))).isFile()
+    );
 
   const forbidden = [
     'src/generator',

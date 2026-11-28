@@ -358,7 +358,8 @@ test('Phase 4：疑似导航 id 拼写错误时应输出合并修复提示', () 
       console.warn = originalWarn;
     }
 
-    const output = warnings.join('\n');
+    // Windows 下 path.join 产出反斜杠，断言前统一成正斜杠再比较
+    const output = warnings.join('\n').replace(/\\/g, '/');
     assert.match(output, /navigation id 与页面文件名疑似不一致/);
     assert.match(output, /navigationId=project/);
     assert.match(output, /pages\/projects\.yml/);
