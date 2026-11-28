@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
@@ -67,6 +68,20 @@ function runBestEffortStep(log: PipelineLogger, label: string, scriptPath: strin
   }
 }
 
+const OFFLINE_CACHE_STEPS: Array<{ suffix: string; label: string; script: string }> = [
+  { suffix: '.repo-cache.json', label: 'sync-projects', script: 'sync-projects.ts' },
+  { suffix: '.heatmap-cache.json', label: 'sync-heatmap', script: 'sync-heatmap.ts' },
+];
+
+function hasCacheFile(repoRoot: string, suffix: string): boolean {
+  const cacheDir = process.env.PROJECTS_CACHE_DIR || process.env.HEATMAP_CACHE_DIR || 'dev';
+  try {
+    return fs.readdirSync(path.resolve(repoRoot, cacheDir)).some((name) => name.endsWith(suffix));
+  } catch {
+    return false;
+  }
+}
+
 function runBuildPipeline(options: BuildPipelineOptions): boolean {
   const {
     log,
@@ -103,6 +118,13 @@ function runBuildPipeline(options: BuildPipelineOptions): boolean {
       runBestEffortStep(log, 'sync-projects', path.join(repoRoot, 'scripts', 'sync-projects.ts'));
       runBestEffortStep(log, 'sync-heatmap', path.join(repoRoot, 'scripts', 'sync-heatmap.ts'));
       runBestEffortStep(log, 'sync-articles', path.join(repoRoot, 'scripts', 'sync-articles.ts'));
+    } else {
+      // 离线构建默认不联网；但托管平台（如 Cloudflare Workers）只执行 npm run build，
+      // 缺缓存时仓库卡片只剩标题、贡献图只剩占位文字，因此仅补一次缺失的缓存。
+      OFFLINE_CACHE_STEPS.forEach(({ suffix, label, script }) => {
+        if (hasCacheFile(repoRoot, suffix)) return;
+        runBestEffortStep(log, label, path.join(repoRoot, 'scripts', script));
+      });
     }
 
     if (
