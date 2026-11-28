@@ -20,7 +20,7 @@ categories:
         url: https://me.223910.xyz
         icon: fas fa-blog
         description: 我的个人博客
-        faviconUrl: assets/having.svg
+        faviconUrl: assets/having-icon.jpg
       - name: Google
         url: https://www.google.com
         icon: fab fa-google
