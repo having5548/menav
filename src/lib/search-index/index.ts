@@ -34,13 +34,22 @@ function createSearchIndexItem(card: CardViewModel): SearchIndexItem {
   };
 }
 
+// 索引时间戳跟随构建时间（model.meta.generatedAt），避免同一份配置每次构建产出不同字节。
+function resolveGeneratedAt(meta: unknown): string {
+  const generatedAt =
+    meta && typeof meta === 'object' ? (meta as { generatedAt?: unknown }).generatedAt : undefined;
+  if (generatedAt instanceof Date) return generatedAt.toISOString();
+  const text = typeof generatedAt === 'string' ? generatedAt.trim() : '';
+  return text || new Date().toISOString();
+}
+
 function buildSearchIndex(model: SiteModel): SearchIndexPayload {
   const sources = model.searchSources;
   const items = sources.map((source) => createSearchIndexItem(source));
 
   return {
     schemaVersion: SEARCH_INDEX_SCHEMA_VERSION,
-    generatedAt: new Date().toISOString(),
+    generatedAt: resolveGeneratedAt(model.meta),
     items,
   };
 }

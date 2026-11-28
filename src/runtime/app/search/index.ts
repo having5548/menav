@@ -67,16 +67,32 @@ function initSearch(state: RuntimeState, dom: RuntimeDom): RuntimeSearchApi {
     state.isSearchActive = false;
   }
   // 初始化搜索索引：只使用构建期 search-index.json，不再从页面卡片生成索引。
+  // 复用同一次加载的 promise，让首屏输入可以等索引就绪后重试，而不是直接丢掉。
+  let indexLoadPromise: Promise<void> | null = null;
+
+  function ensureSearchIndexLoaded(): Promise<void> {
+    if (state.searchIndex.initialized) return Promise.resolve();
+    if (!indexLoadPromise) {
+      indexLoadPromise = loadBuildSearchIndex(state).catch(() => undefined);
+    }
+    return indexLoadPromise;
+  }
+
   function initSearchIndex(): void {
-    if (state.searchIndex.initialized || state.searchIndex.loading) return;
-    void loadBuildSearchIndex(state);
+    void ensureSearchIndexLoaded();
   }
 
   // 搜索功能
   function performSearch(searchTerm: string): void {
-    // 确保搜索索引已初始化。异步加载尚未完成时先显示空结果，不做 DOM 扫描回退。
+    // 确保搜索索引已初始化；索引异步就绪后，若输入框内容没变就用同一关键词重跑一次。
     if (!state.searchIndex.initialized) {
-      initSearchIndex();
+      const pendingTerm = String(searchInputElement.value || '').toLowerCase().trim();
+      void ensureSearchIndexLoaded().then(() => {
+        const currentTerm = String(searchInputElement.value || '').toLowerCase().trim();
+        if (state.searchIndex.initialized && currentTerm && currentTerm === pendingTerm) {
+          performSearch(currentTerm);
+        }
+      });
     }
 
     searchTerm = searchTerm.toLowerCase().trim();
