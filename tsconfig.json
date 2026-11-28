@@ -4,11 +4,7 @@
     "allowJs": true,
     "checkJs": false,
     "moduleDetection": "force",
-    "noEmit": true,
-    "baseUrl": ".",
-    "paths": {
-      "@/*": ["src/*"]
-    }
+    "noEmit": true
   },
   "include": [".astro/types.d.ts", "**/*"],
   "exclude": ["dist", "dist-node", "node_modules", "test"]
