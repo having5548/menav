@@ -190,6 +190,7 @@ async function main() {
   const innerHtml = extractYearlyContributionsInnerHtml(html);
   if (!innerHtml) {
     log.warn('解析 contributions HTML 失败（best-effort）', { url, username });
+    process.exitCode = 1;
     return;
   }
 
@@ -216,5 +217,6 @@ main().catch((error) => {
     message: getErrorMessage(error),
   });
   if (isVerbose() && error instanceof Error && error.stack) console.error(error.stack);
-  process.exitCode = 0; // best-effort：不阻断后续 build
+  // 失败照旧不阻断 build（缓存仍可用），但退出码要如实反映失败，避免 CI 假绿
+  process.exitCode = 1;
 });

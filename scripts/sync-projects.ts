@@ -4,6 +4,7 @@ const path = require('node:path') as typeof import('node:path');
 
 import { loadConfig } from '../src/lib/config/index.ts';
 import { createLogger, isVerbose, startTimer } from '../src/lib/logging/logger.ts';
+import { countCachedArray } from './lib/cache-guard.ts';
 
 const log = createLogger('sync:projects');
 
@@ -375,6 +376,15 @@ async function main() {
     };
 
     const cachePath = path.join(cacheBaseDir, `${pageId}.repo-cache.json`);
+
+    // 本次全部仓库都失败时保留旧缓存，避免一次限流把项目页清空。
+    const cachedRepoCount = countCachedArray(cachePath, 'repos');
+    if (success === 0 && failed > 0 && cachedRepoCount > 0) {
+      log.warn('本次同步全部仓库失败，保留已有缓存', { page: pageId, failed, keptRepos: cachedRepoCount });
+      pageSuccess += 1;
+      continue;
+    }
+
     fs.writeFileSync(cachePath, JSON.stringify(payload, null, 2), 'utf8');
 
     if (failed === 0) pageSuccess += 1;
@@ -389,6 +399,11 @@ async function main() {
   }
 
   log.ok('完成', { ms: elapsedMs(), pages: pages.length, pageSuccess, pageFailed });
+
+  if (pageSuccess === 0 && pageFailed > 0) {
+    log.error('所有 projects 页面同步失败', { pages: pages.length, pageFailed });
+    process.exitCode = 1;
+  }
 }
 
 main().catch((error) => {
@@ -396,5 +411,6 @@ main().catch((error) => {
     message: getErrorMessage(error),
   });
   if (isVerbose() && error instanceof Error && error.stack) console.error(error.stack);
-  process.exitCode = 0; // best-effort：不阻断后续 build
+  // 失败照旧不阻断 build（缓存仍可用），但退出码要如实反映失败，避免 CI 假绿
+  process.exitCode = 1;
 });

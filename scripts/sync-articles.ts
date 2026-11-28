@@ -7,6 +7,7 @@ const Parser = require('rss-parser') as new (options?: Record<string, unknown>) 
 
 import { loadConfig } from '../src/lib/config/index.ts';
 import { createLogger, isVerbose, startTimer } from '../src/lib/logging/logger.ts';
+import { countCachedArray } from './lib/cache-guard.ts';
 
 const log = createLogger('sync:articles');
 
@@ -723,7 +724,11 @@ async function syncArticlesForPage(
   pageConfig: PageConfigLike,
   _config: ConfigLike,
   settings: RssSettings
-): Promise<{ cachePath: string; cache: { stats: { totalArticles: number; totalSites: number } } }> {
+): Promise<{
+  cachePath: string;
+  cache: { stats: { totalArticles: number; totalSites: number } };
+  keptOldCache?: boolean;
+}> {
   const sourceSites: SiteLike[] = Array.isArray(pageConfig.sites)
     ? pageConfig.sites
     : buildFlatSitesFromCategories(
@@ -793,6 +798,22 @@ async function syncArticlesForPage(
   fs.mkdirSync(cacheDir, { recursive: true });
 
   const cachePath = path.join(cacheDir, `${pageId}.feed-cache.json`);
+
+  // 全部源站本次都失败时不要用空结果覆盖已有缓存，否则一次网络抖动就能把线上文章清空。
+  const cachedArticleCount = countCachedArray(cachePath, 'articles');
+  if (successSites === 0 && failedSites > 0 && cachedArticleCount > 0) {
+    log.warn('本次同步全部源站失败，保留已有缓存', {
+      page: pageId,
+      failedSites,
+      keptArticles: cachedArticleCount,
+    });
+    return {
+      cachePath,
+      cache: { stats: { totalArticles: cachedArticleCount, totalSites: sourceSites.length } },
+      keptOldCache: true,
+    };
+  }
+
   fs.writeFileSync(cachePath, JSON.stringify(cache, null, 2));
 
   return { cachePath, cache };
@@ -871,6 +892,11 @@ async function main() {
   }
 
   log.ok('完成', { ms: elapsedMs(), pages: pages.length, success, failed });
+
+  if (success === 0 && failed > 0) {
+    log.error('所有 articles 页面同步失败', { pages: pages.length, failed });
+    process.exitCode = 1;
+  }
 }
 
 if (require.main === module) {
@@ -880,8 +906,8 @@ if (require.main === module) {
     });
     const stack = getErrorStack(err);
     if (isVerbose() && stack) console.error(stack);
-    // best-effort：不阻断后续 build/deploy（错误已输出到日志，便于排查）
-    process.exitCode = 0;
+    // 失败照旧不阻断 build（缓存仍可用），但退出码要如实反映失败，避免 CI 假绿
+    process.exitCode = 1;
   });
 }
 
