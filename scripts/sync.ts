@@ -26,12 +26,23 @@ async function main() {
     ['sync-articles', path.join(repoRoot, 'scripts', 'sync-articles.ts')],
   ] as const;
 
+  let failedSteps = 0;
+
   steps.forEach(([label, script]) => {
     const exit = runNode(script);
-    if (exit !== 0) log.warn(`${label} 异常退出，已继续（best-effort）`, { exit });
+    if (exit !== 0) {
+      failedSteps += 1;
+      log.warn(`${label} 异常退出，已继续（best-effort）`, { exit });
+    }
   });
 
   log.ok('完成', { ms: elapsedMs() });
+
+  if (failedSteps > 0) {
+    // 仍然把所有步骤跑完并尽量保留旧缓存，但退出码要如实反映失败（CI 步骤已设置 continue-on-error）
+    log.error('部分同步步骤失败', { failedSteps, total: steps.length });
+    process.exitCode = 1;
+  }
 }
 
 if (require.main === module) {
