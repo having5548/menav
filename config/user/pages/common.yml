@@ -49,6 +49,53 @@ categories:
         url: https://www.reddit.com
         icon: fab fa-reddit
         description: 社区讨论平台
+  - name: AI 平台
+    icon: fas fa-robot
+    sites:
+      - name: DeepSeek
+        url: https://chat.deepseek.com
+        icon: fas fa-robot
+        description: 深度求索 AI 助手
+      - name: ChatGPT
+        url: https://chatgpt.com
+        icon: fas fa-comment-dots
+        description: OpenAI 对话助手
+      - name: Claude
+        url: https://claude.ai
+        icon: fas fa-feather
+        description: Anthropic AI 助手
+      - name: Gemini
+        url: https://gemini.google.com
+        icon: fab fa-google
+        description: 谷歌 AI 助手
+      - name: 谷歌反重力
+        url: https://antigravity.google
+        icon: fas fa-rocket
+        description: Google Antigravity 智能开发平台
+      - name: GLM
+        url: https://chatglm.cn
+        icon: fas fa-brain
+        description: 智谱清言 AI 助手
+      - name: Kimi
+        url: https://www.kimi.com
+        icon: fas fa-moon
+        description: 月之暗面 AI 助手
+      - name: Qwen
+        url: https://chat.qwen.ai
+        icon: fas fa-bolt
+        description: 通义千问 AI 助手
+      - name: OpenCode
+        url: https://opencode.ai
+        icon: fas fa-terminal
+        description: 开源 AI 编程代理
+      - name: Qoder
+        url: https://qoder.com
+        icon: fas fa-code
+        description: AI 编程 IDE
+      - name: OpenRouter
+        url: https://openrouter.ai
+        icon: fas fa-route
+        description: 大模型统一接口聚合平台
   - name: 学习资源
     icon: fas fa-graduation-cap
     sites:
